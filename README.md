@@ -38,6 +38,16 @@ git clone https://github.com/ritajuarrifkiyanii/artaku-keuangan.git
 3. Pilih branch **`main`** dan folder **`/ (root)`**, lalu klik **Save**.
 4. Tunggu beberapa saat sampai link live `https://ritajuarrifkiyanii.github.io/artaku-keuangan/` aktif.
 
+### 3. Pasang di iPhone (iOS) atau Android (Seperti Aplikasi Native / PWA)
+Aplikasi ini sudah dilengkapi `manifest.webmanifest`, ikon PNG (`apple-touch-icon`), area aman layar (*safe-area* untuk notch/home bar), dan *Service Worker* (`sw.js`) agar bisa dipakai **full-screen & offline**.
+
+- **iPhone (iOS tidak mendukung file `.apk`)**:
+  1. Aktifkan GitHub Pages di atas, lalu buka `https://ritajuarrifkiyanii.github.io/artaku-keuangan/` di **Safari**.
+  2. Tap ikon **Share** (kotak dengan panah ke atas).
+  3. Pilih **Add to Home Screen / Tambah ke Layar Utama** → **Add / Tambah**.
+- **Android**:
+  - Buka link GitHub Pages di **Chrome** → menu **⋮** → **Install app / Tambahkan ke layar utama** (atau bungkus menjadi file `.apk` menggunakan [PWABuilder](https://www.pwabuilder.com/)).
+
 ## Mulai dari Data Kosong & Backup Data
 
 Secara bawaan aplikasi memuat **Data Contoh** agar seluruh grafik dan laporan langsung terlihat. Untuk menggunakan data pribadimu:

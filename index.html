@@ -2,7 +2,14 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#f8fafc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ArtaKu" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>ArtaKu — Keuangan Pribadi, Portofolio Investasi & Laporan Akuntansi</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5z'/%3E%3Cpath d='M2 17l10 5 10-5'/%3E%3Cpath d='M2 12l10 5 10-5'/%3E%3C/svg%3E" />
   <meta name="description" content="Aplikasi pengatur keuangan pribadi dengan alokasi persentase aset (saham, crypto, reksadana, emas, kas), analisis pengeluaran terbesar, anggaran bulanan, dan cetak laporan akuntansi lengkap." />
@@ -14,6 +21,8 @@
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (saved === 'dark' || (!saved && prefersDark)) {
           document.documentElement.classList.add('dark');
+          var mt = document.getElementById('meta-theme-color');
+          if (mt) mt.setAttribute('content', '#0f1117');
         }
       } catch (e) {}
     })();
@@ -190,6 +199,35 @@
       background-color: var(--card);
       border: 1px solid var(--border);
       color: var(--foreground);
+    }
+
+    /* iPhone / mobile PWA safe-area & UX polish */
+    button, a, select, input { -webkit-tap-highlight-color: transparent; }
+    header.sticky {
+      padding-top: calc(0.75rem + env(safe-area-inset-top));
+      padding-left: calc(1rem + env(safe-area-inset-left));
+      padding-right: calc(1rem + env(safe-area-inset-right));
+    }
+    main {
+      padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+      padding-left: calc(1rem + env(safe-area-inset-left));
+      padding-right: calc(1rem + env(safe-area-inset-right));
+    }
+    #toast-root {
+      bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) {
+      header.sticky {
+        padding-left: calc(1.5rem + env(safe-area-inset-left));
+        padding-right: calc(1.5rem + env(safe-area-inset-right));
+      }
+      main {
+        padding-left: calc(1.5rem + env(safe-area-inset-left));
+        padding-right: calc(1.5rem + env(safe-area-inset-right));
+      }
+    }
+    @media (max-width: 639px) {
+      .field-input { font-size: 16px !important; }
     }
 
     /* Accounting ledger crisp print CSS */
@@ -2764,6 +2802,12 @@
               <p class="text-xs text-[var(--muted-foreground)]">Gunakan <strong>Mulai Kosong</strong> jika kamu siap menginput keuangan aslimu sendiri.</p>
             </div>
 
+            <div class="pt-4 border-t border-[var(--card-border)] space-y-2">
+              <h4 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Pasang di HP (Seperti Aplikasi)</h4>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed"><strong>iPhone (Safari):</strong> Tap tombol <strong>Share</strong> (kotak panah atas) &rarr; pilih <strong>Add to Home Screen / Tambah ke Layar Utama</strong>. Bisa dipakai full-screen &amp; offline!</p>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed"><strong>Android (Chrome):</strong> Tap menu <strong>&vellip;</strong> &rarr; pilih <strong>Install app / Tambahkan ke layar utama</strong>.</p>
+            </div>
+
             <div class="flex justify-end pt-2 border-t border-[var(--card-border)]">
               <button type="button" data-close-modal class="btn-primary px-4 py-2 text-xs cursor-pointer">Selesai</button>
             </div>
@@ -3128,6 +3172,8 @@
         const icon = document.getElementById('theme-icon');
         if (!icon) return;
         const isDark = document.documentElement.classList.contains('dark');
+        const metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f1117' : '#f8fafc');
         if (isDark) {
           icon.innerHTML = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
         } else {
@@ -3151,6 +3197,13 @@
       updateStorageIndicator();
       renderPeriodSelect();
       renderAll();
+
+      // Register offline service worker (GitHub Pages / HTTPS / localhost)
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
     })();
   </script>
 </body>
