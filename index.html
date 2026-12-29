@@ -258,10 +258,11 @@
 
           <button id="btn-cloud-auth" type="button" title="Akun Google & Sinkronisasi Cloud Firebase"
             class="inline-flex items-center gap-1.5 h-9 lg:h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0">
+            <span id="cloud-auth-dot" class="hidden w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
             <svg class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"/>
             </svg>
-            <span id="cloud-auth-label" class="whitespace-nowrap">Masuk</span>
+            <span id="cloud-auth-label" class="whitespace-nowrap">Masuk Google</span>
           </button>
 
           <button id="btn-refresh-prices" type="button" title="Perbarui harga live"
@@ -1348,6 +1349,7 @@
       </div>
       <div id="modal-cloud-user-box" class="hidden items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
         <div class="min-w-0">
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mb-0.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Sudah masuk akun Google</div>
           <div id="cloud-user-name" class="font-bold truncate">-</div>
           <div id="cloud-user-email" class="text-xs text-slate-500 truncate">-</div>
         </div>
@@ -2458,8 +2460,24 @@ service cloud.firestore {
         badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
       }
     }
+    const authBtn = document.getElementById('btn-cloud-auth');
+    const authDot = document.getElementById('cloud-auth-dot');
     if (lbl) {
-      lbl.textContent = currentUser ? (currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Akun') : 'Masuk Google';
+      if (currentUser) {
+        const first = currentUser.displayName ? currentUser.displayName.split(' ')[0] : (currentUser.email ? currentUser.email.split('@')[0] : 'Akun');
+        lbl.textContent = `${first} ✓`;
+      } else {
+        lbl.textContent = 'Masuk Google';
+      }
+    }
+    if (authDot) authDot.classList.toggle('hidden', !currentUser);
+    if (authBtn) {
+      authBtn.title = currentUser
+        ? `Sudah masuk Google: ${currentUser.email || currentUser.displayName || 'Akun Google'}`
+        : 'Masuk dengan akun Google untuk Sinkronisasi Cloud';
+      authBtn.className = currentUser
+        ? 'inline-flex items-center gap-1.5 h-9 lg:h-10 px-3 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0'
+        : 'inline-flex items-center gap-1.5 h-9 lg:h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0';
     }
     const uBox = document.getElementById('modal-cloud-user-box');
     const lBox = document.getElementById('modal-cloud-login-box');
