@@ -6261,6 +6261,14 @@ service cloud.firestore {
     if (lockInp) lockInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlockPin(); });
   })();
 
+  // Register Service Worker for offline shell & static CDN caching (GitHub Pages / HTTPS)
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.warn('Service Worker registrasi dilewati:', err);
+      });
+    });
+  }
 
 </script>
 </body>
